@@ -1,25 +1,25 @@
-package br.com.homescholling.usecase.pessoa.enumeration;
+package br.com.homescholling.usecase.person.enumeration;
 
 import java.util.Arrays;
 import java.util.Objects;
 
-public enum TipoPapelEnum {
+public enum RoleTypeEnum {
     STUDY("STUDY"),
     TEACHER("TEACHER"),
     NONE("NONE");
 
     private final String value;
 
-    TipoPapelEnum(String value) {
+    RoleTypeEnum(String value) {
         this.value = value;
     }
 
     public String getValue() { return value; }
 
-    public static TipoPapelEnum fromValue(String val) {
+    public static RoleTypeEnum fromValue(String val) {
         return Arrays.stream(values())
             .filter(tp -> Objects.nonNull(val) && tp.value.equalsIgnoreCase(val))
             .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("No tipo papel with value: " + val));
+            .orElseThrow(() -> new IllegalArgumentException("No role type with value: " + val));
     }
 }

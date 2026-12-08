@@ -20,14 +20,14 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
         importOptions = ImportOption.DoNotIncludeTests.class)
 public class HexagonalArchTest {
     @ArchTest
-    static final ArchRule dominioNaoDependeDeAplicacaoNemeAdaptadores =
+    static final ArchRule domainDoesNotDependOnApplicationOrAdapters =
             noClasses().that().resideInAPackage("..domain..")
                     .should().dependOnClassesThat()
                     .resideInAnyPackage("..application..", "..adapter..")
                     .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule dominioNaoDependeDeFrameworks =
+    static final ArchRule domainDoesNotDependOnFrameworks =
             noClasses().that().resideInAPackage("..domain..")
                     .should().dependOnClassesThat()
                     .resideInAnyPackage(
@@ -39,25 +39,25 @@ public class HexagonalArchTest {
 
 
     @ArchTest
-    static final ArchRule aplicacaoNaoDependeDeAdaptadores =
+    static final ArchRule applicationDoesNotDependOnAdapters =
             noClasses().that().resideInAPackage("..application..")
                     .should().dependOnClassesThat().resideInAPackage("..adapter..")
                     .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule portasDeEntradaSaoInterfaces =
+    static final ArchRule inputPortsAreInterfaces =
             classes().that().resideInAPackage("..application.port.in..")
                     .should().beInterfaces()
                     .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule portasDeSaidaSaoInterfaces =
+    static final ArchRule outputPortsAreInterfaces =
             classes().that().resideInAPackage("..application.port.out..")
                     .should().beInterfaces()
                     .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule servicosDeAplicacaoEstaoEmService =
+    static final ArchRule applicationServicesAreInServicePackage =
             classes().that().resideInAPackage("..application.service..")
                     .should().beAnnotatedWith(Service.class)
                     .orShould().haveSimpleNameEndingWith("Service")
@@ -65,31 +65,31 @@ public class HexagonalArchTest {
 
 
     @ArchTest
-    static final ArchRule adaptadoresDeEntradaNaoDependemDeSaida =
+    static final ArchRule inputAdaptersDoNotDependOnOutputAdapters =
             noClasses().that().resideInAPackage("..adapter.in..")
                     .should().dependOnClassesThat().resideInAPackage("..adapter.out..")
                     .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule adaptadoresDeSaidaNaoDependemDeEntrada =
+    static final ArchRule outputAdaptersDoNotDependOnInputAdapters =
             noClasses().that().resideInAPackage("..adapter.out..")
                     .should().dependOnClassesThat().resideInAPackage("..adapter.in..")
                     .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule controllersEstaoEmAdapterIn =
+    static final ArchRule controllersAreInAdapterIn =
             classes().that().areAnnotatedWith(RestController.class)
                     .should().resideInAPackage("..adapter.in..")
                     .allowEmptyShould(true);
 
 //    @ArchTest
-//    static final ArchRule entidadesJpaEstaoEmAdapterOut =
+//    static final ArchRule jpaEntitiesAreInAdapterOut =
 //            classes().that().areAnnotatedWith(Entity.class)
 //                    .should().resideInAPackage("..adapter.out..")
 //                    .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule componentesDeInfraEstaoEmAdapterOuConfig =
+    static final ArchRule infrastructureComponentsAreInAdapterOrConfig =
             classes().that().areAnnotatedWith(Component.class)
                     .and().resideInAPackage("..br.com.homescholling..")
                     .should().resideInAnyPackage("..adapter..", "..config..", "..application.service..")
@@ -97,13 +97,13 @@ public class HexagonalArchTest {
 
 
     @ArchTest
-    static final ArchRule modulosNaoTemCiclos =
+    static final ArchRule modulesHaveNoCycles =
             slices().matching("br.com.homescholling.(*)..")
                     .should().beFreeOfCycles();
 
 
     @ArchTest
-    static final ArchRule enumerationsNaoDependemDeEntities =
+    static final ArchRule enumerationsDoNotDependOnEntities =
             noClasses().that().resideInAPackage("..enumeration..")
                     .should().dependOnClassesThat().resideInAPackage("..entity..")
                     .allowEmptyShould(true);
