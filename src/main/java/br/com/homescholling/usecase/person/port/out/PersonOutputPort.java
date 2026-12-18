@@ -28,6 +28,11 @@ public interface PersonOutputPort {
     boolean existsByDocument(String document);
 
     /**
+     * Checks whether a Person with the given ID exists.
+     */
+    boolean existsById(Long id);
+
+    /**
      * Finds a paginated result of Persons.
      */
     PageResponse<Person> findAll(PageRequest request);

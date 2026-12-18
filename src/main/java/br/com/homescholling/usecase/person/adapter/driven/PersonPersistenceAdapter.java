@@ -42,6 +42,11 @@ public class PersonPersistenceAdapter implements PersonOutputPort {
     }
 
     @Override
+    public boolean existsById(Long id) {
+        return jpaRepository.existsById(id);
+    }
+
+    @Override
     public PageResponse<Person> findAll(PageRequest request) {
         org.springframework.data.domain.PageRequest pageable =
             org.springframework.data.domain.PageRequest.of(request.page(), request.size(), Sort.by(request.sort()));
