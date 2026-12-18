@@ -1,27 +1,38 @@
 package br.com.homescholling.usecase.classroom.entity;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-/**
- * Entity representation for Classroom.
- * Currently a plain class mirroring the domain model.
- * When JPA dependency is added, annotate with:
- * <pre>
- * @Entity
- * @Table(name = "classroom")
- * </pre>
- * and add JPA annotations to fields.
- */
+@Entity
+@Table(name = "classroom")
 public class ClassroomEntity {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "aggregate_uuid", nullable = false, unique = true)
     private UUID aggregateUuid;
+
+    @Column(nullable = false, unique = true)
     private String code;
+
     private String subject;
+
+    @Column(name = "start_date")
     private LocalDate startDate;
+
+    @Column(name = "update_date")
     private LocalDateTime updateDate = LocalDateTime.now();
+
+    @Column(name = "end_date")
     private LocalDate endDate;
 
     public ClassroomEntity() {}

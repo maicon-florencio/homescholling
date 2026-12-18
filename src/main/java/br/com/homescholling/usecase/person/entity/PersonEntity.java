@@ -1,36 +1,66 @@
 package br.com.homescholling.usecase.person.entity;
 
 import br.com.homescholling.usecase.person.enumeration.RoleTypeEnum;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Entity representation for Person.
- * Currently a plain class mirroring the domain model.
- * When JPA dependency is added, annotate with:
- * <pre>
- * @Entity
- * @Table(name = "person")
- * </pre>
- * and add JPA annotations to fields.
- */
+@Entity
+@Table(name = "person")
 public class PersonEntity {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "aggregate_uuid", nullable = false, unique = true)
     private UUID aggregateUuid;
+
+    @Column(name = "first_name", nullable = false)
     private String firstName;
+
+    @Column(name = "last_name", nullable = false)
     private String lastName;
+
+    @Column(nullable = false, unique = true)
     private String document;
+
+    @Column(name = "class_access_link")
     private String classAccessLink;
+
+    @Column(name = "birth_date")
     private LocalDate birthDate;
+
     private String street;
+
     private String neighborhood;
+
+    @Column(name = "zip_code")
     private String zipCode;
+
     private String complement;
+
     private String city;
+
     private String state;
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "person_roles", joinColumns = @JoinColumn(name = "person_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false)
     private List<RoleTypeEnum> roles = new ArrayList<>(List.of(RoleTypeEnum.NONE));
 
     public PersonEntity() {}

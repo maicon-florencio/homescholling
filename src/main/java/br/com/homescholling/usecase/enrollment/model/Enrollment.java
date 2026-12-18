@@ -2,6 +2,7 @@ package br.com.homescholling.usecase.enrollment.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -15,21 +16,29 @@ public record Enrollment(
     LocalDate startDate,
     LocalDateTime updateDate,
     LocalDate endDate,
-    UUID personAggregateUuid
+    Long personId
 ) {
+
+    public Enrollment{
+        Objects.requireNonNull(startDate, "startDate is required");
+        Objects.requireNonNull(personId, "personId is required");
+        if (endDate != null && endDate.isBefore(startDate)) {
+            throw new IllegalArgumentException("endDate cannot be before startDate");
+        }
+    }
 
     /**
      * Factory method for creating a new Enrollment without ID (for persistence).
      */
     public static Enrollment newInstance(UUID aggregateUuid, LocalDate startDate,
-                                         LocalDate endDate, UUID personAggregateUuid) {
+                                         LocalDate endDate, Long personId) {
         return new Enrollment(
             null,
             aggregateUuid,
             startDate,
             LocalDateTime.now(),
             endDate,
-            personAggregateUuid
+            personId
         );
     }
 
@@ -37,7 +46,7 @@ public record Enrollment(
      * Returns a new Enrollment with updated timestamp.
      */
     public Enrollment withUpdate() {
-        return new Enrollment(id, aggregateUuid, startDate, LocalDateTime.now(), endDate, personAggregateUuid);
+        return new Enrollment(id, aggregateUuid, startDate, LocalDateTime.now(), endDate, personId);
     }
 
     /**
