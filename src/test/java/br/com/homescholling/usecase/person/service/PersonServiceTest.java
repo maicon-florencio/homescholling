@@ -1,8 +1,11 @@
 package br.com.homescholling.usecase.person.service;
 
+import br.com.homescholling.usecase.common.pagination.PageRequest;
+import br.com.homescholling.usecase.common.pagination.PageResponse;
 import br.com.homescholling.usecase.person.model.Person;
 import br.com.homescholling.usecase.person.port.out.PersonOutputPort;
 import java.time.LocalDate;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -76,5 +79,31 @@ class PersonServiceTest {
 
         assertEquals("document already registered: " + input.document(), exception.getMessage());
         verify(repository, never()).save(any());
+    }
+
+    @Test
+    void shouldFindAllPaginated() {
+        PageRequest request = PageRequest.of("id", Set.of("id", "firstName"));
+        PageResponse<Person> expected = new PageResponse<>(
+            java.util.List.of(newPerson()), 0, 10, 1, 1
+        );
+        when(repository.findAll(request)).thenReturn(expected);
+
+        PageResponse<Person> result = service.findAll(request);
+
+        assertNotNull(result);
+        assertEquals(1, result.content().size());
+        assertEquals(0, result.page());
+        assertEquals(10, result.size());
+        assertEquals(1L, result.totalElements());
+        assertEquals(1, result.totalPages());
+        verify(repository).findAll(request);
+    }
+
+    @Test
+    void shouldThrowWhenFindAllRequestIsNull() {
+        NullPointerException exception = assertThrows(NullPointerException.class, () -> service.findAll(null));
+        assertEquals("request is required", exception.getMessage());
+        verify(repository, never()).findAll(any());
     }
 }

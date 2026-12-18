@@ -135,6 +135,24 @@ Rules:
 - The context name in the route matches the module name in `usecase/`.
 - The `Location` header of a created resource must use the same base route (e.g. `/v1/api/person/{id}`).
 
+### Pagination Convention
+
+All list endpoints use the shared, technology-agnostic pagination types in `usecase/common/pagination/`:
+
+| Type | Purpose |
+|------|---------|
+| `PageRequest` | `page`, `size`, `sort`, `allowedSortFields` — reusable by every context |
+| `PageResponse<T>` | `content`, `page`, `size`, `totalElements`, `totalPages` |
+| `dto/PageResponseDto<T>` | Generic REST response DTO; build with `PageResponseDto.from(response)` |
+
+Defaults and limits:
+- `page` default **0**; `size` default **10**, maximum **100**.
+- `sort` default **`id`**; validated against a whitelist of allowed fields supplied by the calling context.
+- Whitelist lives in the controller as `Set<String> ALLOWED_SORT_FIELDS` and is passed into `PageRequest`.
+- Domain ports and services must **not** use `org.springframework.data.domain.Page` — conversion to Spring Data `PageRequest`/`Sort` happens only in the persistence adapter.
+
+Example endpoint: `GET /v1/api/person?page=0&size=10&sort=id`.
+
 ---
 
 ## IDE Setup

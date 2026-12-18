@@ -1,5 +1,7 @@
 package br.com.homescholling.usecase.person.port.out;
 
+import br.com.homescholling.usecase.common.pagination.PageRequest;
+import br.com.homescholling.usecase.common.pagination.PageResponse;
 import br.com.homescholling.usecase.person.model.Person;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,4 +26,9 @@ public interface PersonOutputPort {
      * Checks whether a document is already registered.
      */
     boolean existsByDocument(String document);
+
+    /**
+     * Finds a paginated result of Persons.
+     */
+    PageResponse<Person> findAll(PageRequest request);
 }

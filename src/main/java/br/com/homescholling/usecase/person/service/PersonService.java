@@ -1,5 +1,7 @@
 package br.com.homescholling.usecase.person.service;
 
+import br.com.homescholling.usecase.common.pagination.PageRequest;
+import br.com.homescholling.usecase.common.pagination.PageResponse;
 import br.com.homescholling.usecase.person.model.Person;
 import br.com.homescholling.usecase.person.port.in.PersonInputPort;
 import br.com.homescholling.usecase.person.port.out.PersonOutputPort;
@@ -33,5 +35,12 @@ public class PersonService implements PersonInputPort {
         }
 
         return repository.save(person);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<Person> findAll(PageRequest request) {
+        Objects.requireNonNull(request, "request is required");
+        return repository.findAll(request);
     }
 }

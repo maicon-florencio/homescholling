@@ -1,5 +1,7 @@
 package br.com.homescholling.usecase.person.port.in;
 
+import br.com.homescholling.usecase.common.pagination.PageRequest;
+import br.com.homescholling.usecase.common.pagination.PageResponse;
 import br.com.homescholling.usecase.person.model.Person;
 
 /**
@@ -15,4 +17,12 @@ public interface PersonInputPort {
      * @return the persisted Person with generated ID
      */
     Person create(Person person);
+
+    /**
+     * Lists Persons in a paginated form.
+     *
+     * @param request pagination and sorting parameters
+     * @return a paginated result of Persons
+     */
+    PageResponse<Person> findAll(PageRequest request);
 }
