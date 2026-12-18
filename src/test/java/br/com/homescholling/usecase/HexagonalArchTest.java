@@ -4,12 +4,10 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
-import org.springframework.web.bind.annotation.RestController;
-
-//import jakarta.persistence.Entity;
-
+import jakarta.persistence.Entity;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RestController;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -21,14 +19,14 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 public class HexagonalArchTest {
     @ArchTest
     static final ArchRule domainDoesNotDependOnApplicationOrAdapters =
-            noClasses().that().resideInAPackage("..domain..")
+            noClasses().that().resideInAPackage("..usecase..model..")
                     .should().dependOnClassesThat()
-                    .resideInAnyPackage("..application..", "..adapter..")
+                    .resideInAnyPackage("..usecase..service..", "..usecase..adapter..")
                     .allowEmptyShould(true);
 
     @ArchTest
     static final ArchRule domainDoesNotDependOnFrameworks =
-            noClasses().that().resideInAPackage("..domain..")
+            noClasses().that().resideInAPackage("..usecase..model..")
                     .should().dependOnClassesThat()
                     .resideInAnyPackage(
                             "org.springframework..",
@@ -40,25 +38,25 @@ public class HexagonalArchTest {
 
     @ArchTest
     static final ArchRule applicationDoesNotDependOnAdapters =
-            noClasses().that().resideInAPackage("..application..")
+            noClasses().that().resideInAPackage("..usecase..service..")
                     .should().dependOnClassesThat().resideInAPackage("..adapter..")
                     .allowEmptyShould(true);
 
     @ArchTest
     static final ArchRule inputPortsAreInterfaces =
-            classes().that().resideInAPackage("..application.port.in..")
+            classes().that().resideInAPackage("..usecase..port.in..")
                     .should().beInterfaces()
                     .allowEmptyShould(true);
 
     @ArchTest
     static final ArchRule outputPortsAreInterfaces =
-            classes().that().resideInAPackage("..application.port.out..")
+            classes().that().resideInAPackage("..usecase..port.out..")
                     .should().beInterfaces()
                     .allowEmptyShould(true);
 
     @ArchTest
     static final ArchRule applicationServicesAreInServicePackage =
-            classes().that().resideInAPackage("..application.service..")
+            classes().that().resideInAPackage("..usecase..service..")
                     .should().beAnnotatedWith(Service.class)
                     .orShould().haveSimpleNameEndingWith("Service")
                     .allowEmptyShould(true);
@@ -66,33 +64,33 @@ public class HexagonalArchTest {
 
     @ArchTest
     static final ArchRule inputAdaptersDoNotDependOnOutputAdapters =
-            noClasses().that().resideInAPackage("..adapter.in..")
-                    .should().dependOnClassesThat().resideInAPackage("..adapter.out..")
+            noClasses().that().resideInAPackage("..adapter.external..")
+                    .should().dependOnClassesThat().resideInAPackage("..adapter.driven..")
                     .allowEmptyShould(true);
 
     @ArchTest
     static final ArchRule outputAdaptersDoNotDependOnInputAdapters =
-            noClasses().that().resideInAPackage("..adapter.out..")
-                    .should().dependOnClassesThat().resideInAPackage("..adapter.in..")
+            noClasses().that().resideInAPackage("..adapter.driven..")
+                    .should().dependOnClassesThat().resideInAPackage("..adapter.external..")
                     .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule controllersAreInAdapterIn =
+    static final ArchRule controllersAreInAdapterExternal =
             classes().that().areAnnotatedWith(RestController.class)
-                    .should().resideInAPackage("..adapter.in..")
+                    .should().resideInAPackage("..adapter.external..")
                     .allowEmptyShould(true);
 
-//    @ArchTest
-//    static final ArchRule jpaEntitiesAreInAdapterOut =
-//            classes().that().areAnnotatedWith(Entity.class)
-//                    .should().resideInAPackage("..adapter.out..")
-//                    .allowEmptyShould(true);
+    @ArchTest
+    static final ArchRule jpaEntitiesAreInEntityPackage =
+            classes().that().areAnnotatedWith(Entity.class)
+                    .should().resideInAPackage("..usecase..entity..")
+                    .allowEmptyShould(true);
 
     @ArchTest
     static final ArchRule infrastructureComponentsAreInAdapterOrConfig =
             classes().that().areAnnotatedWith(Component.class)
                     .and().resideInAPackage("..br.com.homescholling..")
-                    .should().resideInAnyPackage("..adapter..", "..config..", "..application.service..")
+                    .should().resideInAnyPackage("..adapter..", "..config..", "..usecase..service..", "..usecase..converter..")
                     .allowEmptyShould(true);
 
 
