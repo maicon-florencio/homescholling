@@ -21,6 +21,11 @@ public interface ClassroomOutputPort {
     boolean existsByCode(String code);
 
     /**
+     * Checks whether a Classroom with the given ID exists.
+     */
+    boolean existsById(Long id);
+
+    /**
      * Finds a paginated result of Classrooms.
      */
     PageResponse<Classroom> findAll(PageRequest request);

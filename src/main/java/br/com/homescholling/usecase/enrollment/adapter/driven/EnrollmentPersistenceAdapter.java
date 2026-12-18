@@ -36,6 +36,11 @@ public class EnrollmentPersistenceAdapter implements EnrollmentOutputPort {
     }
 
     @Override
+    public boolean existsById(Long id) {
+        return jpaRepository.existsById(id);
+    }
+
+    @Override
     public PageResponse<Enrollment> findAll(PageRequest request) {
         org.springframework.data.domain.PageRequest pageable =
             org.springframework.data.domain.PageRequest.of(request.page(), request.size(), Sort.by(request.sort()));

@@ -3,14 +3,15 @@ package br.com.homescholling.usecase.enrollmentassignment.model;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Domain model for EnrollmentAssignment.
  * Pure Java representation - no framework annotations.
- * When JPA is added, a separate Entity class will be created in entity/.
  */
 public record EnrollmentAssignment(
     Long id,
+    UUID aggregateUuid,
     Long classroomId,
     Long enrollmentId,
     LocalDate createDate,
@@ -29,10 +30,11 @@ public record EnrollmentAssignment(
     /**
      * Factory method for creating a new EnrollmentAssignment without ID (for persistence).
      */
-    public static EnrollmentAssignment newInstance(Long classroomId, Long enrollmentId,
+    public static EnrollmentAssignment newInstance(UUID aggregateUuid, Long classroomId, Long enrollmentId,
                                                    LocalDate endDate) {
         return new EnrollmentAssignment(
             null,
+            aggregateUuid,
             classroomId,
             enrollmentId,
             LocalDate.now(),
@@ -45,7 +47,8 @@ public record EnrollmentAssignment(
      * Returns a new EnrollmentAssignment with updated timestamp.
      */
     public EnrollmentAssignment withUpdate() {
-        return new EnrollmentAssignment(id, classroomId, enrollmentId, createDate, LocalDateTime.now(), endDate);
+        return new EnrollmentAssignment(id, aggregateUuid, classroomId, enrollmentId, createDate,
+                LocalDateTime.now(), endDate);
     }
 
     /**

@@ -11,5 +11,10 @@ public interface EnrollmentOutputPort {
 
     Enrollment save(Enrollment enrollment);
 
+    /**
+     * Checks whether an Enrollment with the given ID exists.
+     */
+    boolean existsById(Long id);
+
     PageResponse<Enrollment> findAll(PageRequest request);
 }

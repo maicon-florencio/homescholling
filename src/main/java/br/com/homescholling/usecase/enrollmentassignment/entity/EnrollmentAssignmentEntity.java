@@ -13,6 +13,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "enrollment_assignment")
@@ -21,6 +22,9 @@ public class EnrollmentAssignmentEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "aggregate_uuid", nullable = false, unique = true)
+    private UUID aggregateUuid;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "classroom_id", nullable = false)
@@ -41,10 +45,11 @@ public class EnrollmentAssignmentEntity {
 
     public EnrollmentAssignmentEntity() {}
 
-    public EnrollmentAssignmentEntity(Long id, ClassroomEntity classroom, EnrollmentEntity enrollment,
-                                      LocalDate createDate, LocalDateTime updateDate,
-                                      LocalDate endDate) {
+    public EnrollmentAssignmentEntity(Long id, UUID aggregateUuid, ClassroomEntity classroom,
+                                      EnrollmentEntity enrollment, LocalDate createDate,
+                                      LocalDateTime updateDate, LocalDate endDate) {
         this.id = id;
+        this.aggregateUuid = aggregateUuid;
         this.classroom = classroom;
         this.enrollment = enrollment;
         this.createDate = createDate;
@@ -55,6 +60,9 @@ public class EnrollmentAssignmentEntity {
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public UUID getAggregateUuid() { return aggregateUuid; }
+    public void setAggregateUuid(UUID aggregateUuid) { this.aggregateUuid = aggregateUuid; }
 
     public ClassroomEntity getClassroom() { return classroom; }
     public void setClassroom(ClassroomEntity classroom) { this.classroom = classroom; }

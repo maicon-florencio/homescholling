@@ -66,8 +66,9 @@ CREATE INDEX idx_enrollment_person ON enrollment (person_id);
 -- enrollment_assignment
 -- ------------------------------------------------------------
 CREATE TABLE enrollment_assignment (
-    id           BIGSERIAL PRIMARY KEY,
-    classroom_id BIGINT   NOT NULL,
+    id             BIGSERIAL PRIMARY KEY,
+    aggregate_uuid UUID    NOT NULL UNIQUE,
+    classroom_id   BIGINT  NOT NULL,
     enrollment_id BIGINT  NOT NULL,
     create_date  DATE     NOT NULL,
     update_date  TIMESTAMP,

@@ -1,4 +1,4 @@
-package br.com.homescholling.usecase;
+package br.com.homescholling.arch;
 
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
