@@ -84,10 +84,74 @@ usecase/
 2. **Model ≠ Entity ≠ DTO** — separate representations; convert explicitly
 3. **Controllers** in `adapter/external/controller/` — thin, no business logic
 4. **Services** in `service/` — use cases, orchestration, business rules
-5. **Ports** in `port/` — interfaces, technology-agnostic names (e.g., `PessoaRepository`, not `JpaPessoaRepository`)
+5. **Ports** in `port/` — interfaces with technology-agnostic names (see Naming Conventions below)
 6. **Driven Adapters** in `adapter/driven/` — concrete implementations
 7. **Converters** in `converter/` — MapStruct (when added) or manual
 8. **No parallel architectures** — don't create `domain/application/infrastructure` alongside `usecase/`
+
+---
+
+## Naming Conventions (Ports & Adapters)
+
+Apply these suffixes consistently across **all** modules (`person`, `enrollment`, `classroom`, `enrollmentassignment`, ...):
+
+| Element | Package | Pattern | Example |
+|---------|---------|---------|---------|
+| Input port | `port/in/` | `<Context>InputPort` | `PersonInputPort` |
+| Output port | `port/out/` | `<Context>OutputPort` | `PersonOutputPort` |
+| Driven adapter (DB) | `adapter/driven/` | `<Context>PersistenceAdapter` | `PersonPersistenceAdapter` |
+| Spring Data repository | `adapter/driven/` | `<Context>JpaRepository` | `PersonJpaRepository` |
+| Converter | `converter/` | `<Context>Converter` | `PersonConverter` |
+| Application service | `service/` | `<Context>Service` | `PersonService` |
+
+**Reference flow** (`person` module):
+
+```
+PersonInputPort (port/in)
+    → PersonService (service)
+        → PersonOutputPort (port/out)
+            → PersonPersistenceAdapter (adapter/driven)
+                → PersonJpaRepository (adapter/driven / Spring Data)
+                → PersonConverter (converter)  [Model ↔ Entity]
+```
+
+Notes:
+- Ports are interfaces named by role (`InputPort` / `OutputPort`), never by technology.
+- Do **not** name ports `Repository` or `UseCase`; use `OutputPort` / `InputPort`.
+- `JpaRepository` is a Spring Data detail and keeps its name — it is not a port.
+- All code identifiers and file names must be in **English**.
+
+### REST Route Convention
+
+Controller base routes follow the pattern **`/v1/api/<context>`**, using the **singular** context name:
+
+| Controller | Base route | Example endpoint |
+|------------|-----------|------------------|
+| `PersonController` | `/v1/api/person` | `POST /v1/api/person` |
+
+Rules:
+- Always include the version prefix `v1/api` (version first, then `api`).
+- Use the **singular** resource name (`person`, not `persons`).
+- The context name in the route matches the module name in `usecase/`.
+- The `Location` header of a created resource must use the same base route (e.g. `/v1/api/person/{id}`).
+
+### Pagination Convention
+
+All list endpoints use the shared, technology-agnostic pagination types in `usecase/common/pagination/`:
+
+| Type | Purpose |
+|------|---------|
+| `PageRequest` | `page`, `size`, `sort`, `allowedSortFields` — reusable by every context |
+| `PageResponse<T>` | `content`, `page`, `size`, `totalElements`, `totalPages` |
+| `dto/PageResponseDto<T>` | Generic REST response DTO; build with `PageResponseDto.from(response)` |
+
+Defaults and limits:
+- `page` default **0**; `size` default **10**, maximum **100**.
+- `sort` default **`id`**; validated against a whitelist of allowed fields supplied by the calling context.
+- Whitelist lives in the controller as `Set<String> ALLOWED_SORT_FIELDS` and is passed into `PageRequest`.
+- Domain ports and services must **not** use `org.springframework.data.domain.Page` — conversion to Spring Data `PageRequest`/`Sort` happens only in the persistence adapter.
+
+Example endpoint: `GET /v1/api/person?page=0&size=10&sort=id`.
 
 ---
 
@@ -104,4 +168,4 @@ usecase/
 
 ## Regras de Modificação
 1. Arquivos de configuração de build (`pom.xml` / `build.gradle`) são LER APENAS no que tange à versão do SDK.
-2. Não utilize sintaxes ou APIs introduzidas em versões superiores a Java [25].
+2. Não utilize sintaxes ou APIs introduzidas em versões superiores a Java [22].
