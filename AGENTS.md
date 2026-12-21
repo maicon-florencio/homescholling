@@ -37,23 +37,34 @@ Run from project root (`C:\my-projects\homescholling`):
 
 ## Architecture (Target)
 
-This project **will follow Hexagonal/Ports & Adapters** by functional module under `src/main/java/br/com/homescholling/usecase/`:
+This project follows **Hexagonal/Ports & Adapters** organized in bounded modules under `src/main/java/br/com/homescholling/usecase/`:
 
 ```
 usecase/
-├── pessoa/           # NEW - to be created
-│   ├── adapter/
-│   │   ├── driven/           # Output: DB, external APIs (future)
-│   │   └── external/         # Input: controllers, DTOs (future)
-│   │       ├── controller/
-│   │       └── dto/
-│   ├── converter/            # DTO ↔ Model ↔ Entity (future)
-│   ├── entity/               # JPA entities (future - when JPA added)
-│   ├── enumeration/          # Module-specific enums
-│   ├── model/                # Domain models (pure Java)
-│   ├── port/                 # Interfaces (input/output ports)
-│   └── service/              # Use cases / application services
+├── common/                   # Shared, cross-module code
+│   └── pagination/           # PageRequest, PageResponse, dto/PageResponseDto
+├── academic/                 # Bounded module (academic domain)
+│   ├── person/
+│   │   ├── adapter/
+│   │   │   ├── driven/       # Output: DB (persistence adapter, JPA repository)
+│   │   │   └── external/     # Input: controllers, DTOs
+│   │   │       ├── controller/
+│   │   │       └── dto/
+│   │   ├── converter/        # Model ↔ Entity
+│   │   ├── entity/           # JPA entities
+│   │   ├── enumeration/      # Module-specific enums
+│   │   ├── model/            # Domain models (pure Java)
+│   │   ├── port/
+│   │   │   ├── in/           # Input ports
+│   │   │   └── out/          # Output ports
+│   │   └── service/          # Use cases / application services
+│   ├── classroom/            # Same internal structure
+│   ├── enrollment/           # Same internal structure
+│   └── enrollmentassignment/ # Same internal structure
+└── <other-module>/           # Future modules follow the same shape
 ```
+
+Every new context is created inside a bounded module (e.g. `academic`) following the exact same internal structure.
 
 **Module isolation:** Avoid direct cross-module dependencies; use ports.
 
@@ -68,13 +79,15 @@ usecase/
 
 ---
 
-## Creating New Module (e.g., `pessoa`)
+## Creating New Context (e.g., `person` inside `academic`)
 
-1. Create directory structure under `src/main/java/br/com/homescholling/usecase/pessoa/`
+1. Create the directory structure under `src/main/java/br/com/homescholling/usecase/<module>/<context>/`
+   (ex.: `usecase/academic/person/`)
 2. Start with `model/` (domain model) — pure Java, no framework annotations
-3. Add `entity/` later when JPA dependency is added
-4. Add `port/`, `service/`, `adapter/`, `converter/` as needed
-5. Tests mirror structure under `src/test/.../usecase/pessoa/`
+3. Add `entity/` with JPA mappings when persistence is needed
+4. Add `port/in`, `port/out`, `service/`, `converter/`, `adapter/driven`, `adapter/external` as needed
+5. Tests mirror the structure under `src/test/.../usecase/<module>/<context>/`
+   (ex.: `src/test/.../usecase/academic/person/service/PersonServiceTest.java`)
 
 ---
 
@@ -93,7 +106,7 @@ usecase/
 
 ## Naming Conventions (Ports & Adapters)
 
-Apply these suffixes consistently across **all** modules (`person`, `enrollment`, `classroom`, `enrollmentassignment`, ...):
+Apply these suffixes consistently across **all** contexts inside their bounded modules (`academic/person`, `academic/enrollment`, `academic/classroom`, `academic/enrollmentassignment`, ...):
 
 | Element | Package | Pattern | Example |
 |---------|---------|---------|---------|
@@ -104,7 +117,7 @@ Apply these suffixes consistently across **all** modules (`person`, `enrollment`
 | Converter | `converter/` | `<Context>Converter` | `PersonConverter` |
 | Application service | `service/` | `<Context>Service` | `PersonService` |
 
-**Reference flow** (`person` module):
+**Reference flow** (`academic/person` context):
 
 ```
 PersonInputPort (port/in)
@@ -132,7 +145,7 @@ Controller base routes follow the pattern **`/v1/api/<context>`**, using the **s
 Rules:
 - Always include the version prefix `v1/api` (version first, then `api`).
 - Use the **singular** resource name (`person`, not `persons`).
-- The context name in the route matches the module name in `usecase/`.
+- The context name in the route matches the context name in `usecase/<module>/<context>/`.
 - The `Location` header of a created resource must use the same base route (e.g. `/v1/api/person/{id}`).
 
 ### Pagination Convention
@@ -152,6 +165,41 @@ Defaults and limits:
 - Domain ports and services must **not** use `org.springframework.data.domain.Page` — conversion to Spring Data `PageRequest`/`Sort` happens only in the persistence adapter.
 
 Example endpoint: `GET /v1/api/person?page=0&size=10&sort=id`.
+
+### Update Endpoint Convention (PUT and PATCH)
+
+Both update verbs — **`@PutMapping`** (full replacement) and **`@PatchMapping`** (partial update) — return
+**no body** and use HTTP **204 No Content**:
+
+- Controller signature for both: `ResponseEntity<Void>` with `return ResponseEntity.noContent().build();`
+- The input port and service may still return the updated domain model — only the HTTP layer discards it.
+- When the submitted data equals the current state, the service returns the current model without calling
+  `save` or duplicate checks; the controller still responds `204`.
+- Do not return the updated object in the response body, for either verb.
+
+Examples:
+- `PUT /v1/api/classroom/{id}` → `204 No Content`
+- `PATCH /v1/api/classroom/{id}` → `204 No Content`
+
+### Timestamp Convention (no external auditing)
+
+We deliberately **do not** use Spring Data JPA Auditing (`@EnableJpaAuditing`, `@LastModifiedDate`, etc.).
+Timestamp control stays in our own code so that changing persistence technology does not affect it.
+
+Rule: **the application service is responsible for refreshing `updateDate` immediately before calling
+the output port's `save`.**
+
+```java
+// in <Context>Service, every action that persists:
+return repository.save(model.withUpdate());   // withUpdate() sets updateDate = LocalDateTime.now()
+```
+
+- Every model with an `updateDate` field exposes `withUpdate()` (returns a new immutable record with a fresh timestamp).
+- Factory methods (`newInstance`, `update`, `finish`) also set the timestamp, and the service re-applies
+  `withUpdate()` before `save` as the single point of truth at the persistence boundary.
+- `createDate` (e.g. `EnrollmentAssignment`) is set by the `newInstance` factory at creation time.
+- The `updateTimestamp()` helper on entities remains available for manual use, but the service is the
+  canonical place where the timestamp is refreshed.
 
 ---
 

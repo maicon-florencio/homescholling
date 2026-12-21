@@ -96,8 +96,9 @@ public class HexagonalArchTest {
 
     @ArchTest
     static final ArchRule modulesHaveNoCycles =
-            slices().matching("br.com.homescholling.(*)..")
-                    .should().beFreeOfCycles();
+            slices().matching("br.com.homescholling.usecase.(*).(*)..")
+                    .should().beFreeOfCycles()
+                    .allowEmptyShould(true);
 
 
     @ArchTest
