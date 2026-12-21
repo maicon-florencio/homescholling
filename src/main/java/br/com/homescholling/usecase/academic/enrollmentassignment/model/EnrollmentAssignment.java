@@ -1,5 +1,6 @@
 package br.com.homescholling.usecase.academic.enrollmentassignment.model;
 
+import br.com.homescholling.usecase.academic.enrollmentassignment.enumeration.EnrollmentAssignmentStatus;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -16,22 +17,38 @@ public record EnrollmentAssignment(
     Long enrollmentId,
     LocalDate createDate,
     LocalDateTime updateDate,
-    LocalDate endDate
+    LocalDate endDate,
+    EnrollmentAssignmentStatus status
 ) {
 
     public EnrollmentAssignment{
         Objects.requireNonNull(classroomId, "classroomId is required");
         Objects.requireNonNull(enrollmentId, "enrollmentId is required");
+        status = status != null ? status : EnrollmentAssignmentStatus.PENDING;
         if (endDate != null && createDate != null && endDate.isBefore(createDate)) {
             throw new IllegalArgumentException("endDate cannot be before createDate");
         }
     }
 
     /**
+     * Constructor without status, defaulting to PENDING.
+     */
+    public EnrollmentAssignment(Long id, UUID aggregateUuid, Long classroomId, Long enrollmentId,
+                                LocalDate createDate, LocalDateTime updateDate, LocalDate endDate) {
+        this(id, aggregateUuid, classroomId, enrollmentId, createDate, updateDate, endDate,
+             EnrollmentAssignmentStatus.PENDING);
+    }
+
+    /**
      * Factory method for creating a new EnrollmentAssignment without ID (for persistence).
      */
     public static EnrollmentAssignment newInstance(UUID aggregateUuid, Long classroomId, Long enrollmentId,
-                                                   LocalDate endDate) {
+                                                    LocalDate endDate) {
+        return newInstance(aggregateUuid, classroomId, enrollmentId, endDate, EnrollmentAssignmentStatus.PENDING);
+    }
+
+    public static EnrollmentAssignment newInstance(UUID aggregateUuid, Long classroomId, Long enrollmentId,
+                                                    LocalDate endDate, EnrollmentAssignmentStatus status) {
         return new EnrollmentAssignment(
             null,
             aggregateUuid,
@@ -39,7 +56,8 @@ public record EnrollmentAssignment(
             enrollmentId,
             LocalDate.now(),
             LocalDateTime.now(),
-            endDate
+            endDate,
+            status
         );
     }
 
@@ -48,7 +66,7 @@ public record EnrollmentAssignment(
      */
     public EnrollmentAssignment withUpdate() {
         return new EnrollmentAssignment(id, aggregateUuid, classroomId, enrollmentId, createDate,
-                LocalDateTime.now(), endDate);
+                LocalDateTime.now(), endDate, status);
     }
 
     /**

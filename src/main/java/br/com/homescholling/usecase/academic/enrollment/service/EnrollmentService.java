@@ -6,7 +6,9 @@ import br.com.homescholling.usecase.academic.enrollment.model.Enrollment;
 import br.com.homescholling.usecase.academic.enrollment.port.in.EnrollmentInputPort;
 import br.com.homescholling.usecase.academic.enrollment.port.out.EnrollmentOutputPort;
 import br.com.homescholling.usecase.academic.person.port.out.PersonOutputPort;
+import java.time.LocalDate;
 import java.util.Objects;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,5 +46,25 @@ public class EnrollmentService implements EnrollmentInputPort {
     public PageResponse<Enrollment> findAll(PageRequest request) {
         Objects.requireNonNull(request, "request is required");
         return repository.findAll(request);
+    }
+
+    @Override
+    @Transactional
+    public Enrollment finish(UUID aggregateUuid, LocalDate endDate) {
+        Objects.requireNonNull(aggregateUuid, "aggregateUuid is required");
+
+        Enrollment current = repository.findByAggregateUuid(aggregateUuid)
+            .orElseThrow(() -> new IllegalArgumentException("enrollment not found: " + aggregateUuid));
+
+        if (current.endDate() != null) {
+            throw new IllegalArgumentException("enrollment already finished");
+        }
+
+        LocalDate effectiveEndDate = endDate != null ? endDate : LocalDate.now();
+        if (current.startDate() != null && effectiveEndDate.isBefore(current.startDate())) {
+            throw new IllegalArgumentException("endDate cannot be before startDate");
+        }
+
+        return repository.save(current.finish(effectiveEndDate).withUpdate());
     }
 }

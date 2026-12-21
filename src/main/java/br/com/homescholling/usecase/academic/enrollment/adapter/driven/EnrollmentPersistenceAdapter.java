@@ -6,6 +6,8 @@ import br.com.homescholling.usecase.academic.enrollment.converter.EnrollmentConv
 import br.com.homescholling.usecase.academic.enrollment.model.Enrollment;
 import br.com.homescholling.usecase.academic.enrollment.port.out.EnrollmentOutputPort;
 import br.com.homescholling.usecase.academic.person.adapter.driven.PersonJpaRepository;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
@@ -38,6 +40,11 @@ public class EnrollmentPersistenceAdapter implements EnrollmentOutputPort {
     @Override
     public boolean existsById(Long id) {
         return jpaRepository.existsById(id);
+    }
+
+    @Override
+    public Optional<Enrollment> findByAggregateUuid(UUID aggregateUuid) {
+        return jpaRepository.findByAggregateUuid(aggregateUuid).map(converter::toModel);
     }
 
     @Override

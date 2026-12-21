@@ -3,13 +3,17 @@ package br.com.homescholling.usecase.academic.enrollment.adapter.external.contro
 import br.com.homescholling.usecase.common.pagination.PageRequest;
 import br.com.homescholling.usecase.common.pagination.dto.PageResponseDto;
 import br.com.homescholling.usecase.academic.enrollment.adapter.external.dto.EnrollmentCreateRequest;
+import br.com.homescholling.usecase.academic.enrollment.adapter.external.dto.EnrollmentFinishRequest;
 import br.com.homescholling.usecase.academic.enrollment.model.Enrollment;
 import br.com.homescholling.usecase.academic.enrollment.port.in.EnrollmentInputPort;
 import java.net.URI;
+import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -59,5 +63,16 @@ public class EnrollmentController {
         PageResponseDto<Enrollment> response = PageResponseDto.from(enrollmentInputPort.findAll(request));
 
         return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{aggregateUuid}/finish")
+    public ResponseEntity<Void> finish(
+            @PathVariable UUID aggregateUuid,
+            @RequestBody(required = false) EnrollmentFinishRequest request) {
+
+        LocalDate endDate = request != null ? request.endDate() : null;
+        enrollmentInputPort.finish(aggregateUuid, endDate);
+
+        return ResponseEntity.noContent().build();
     }
 }

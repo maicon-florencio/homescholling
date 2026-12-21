@@ -2,8 +2,11 @@ package br.com.homescholling.usecase.academic.enrollmentassignment.entity;
 
 import br.com.homescholling.usecase.academic.classroom.entity.ClassroomEntity;
 import br.com.homescholling.usecase.academic.enrollment.entity.EnrollmentEntity;
+import br.com.homescholling.usecase.academic.enrollmentassignment.enumeration.EnrollmentAssignmentStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -45,11 +48,23 @@ public class EnrollmentAssignmentEntity {
     @Column(name = "end_date")
     private LocalDate endDate;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private EnrollmentAssignmentStatus status = EnrollmentAssignmentStatus.PENDING;
+
     public EnrollmentAssignmentEntity() {}
 
     public EnrollmentAssignmentEntity(Long id, UUID aggregateUuid, ClassroomEntity classroom,
                                       EnrollmentEntity enrollment, LocalDate createDate,
                                       LocalDateTime updateDate, LocalDate endDate) {
+        this(id, aggregateUuid, classroom, enrollment, createDate, updateDate, endDate,
+             EnrollmentAssignmentStatus.PENDING);
+    }
+
+    public EnrollmentAssignmentEntity(Long id, UUID aggregateUuid, ClassroomEntity classroom,
+                                      EnrollmentEntity enrollment, LocalDate createDate,
+                                      LocalDateTime updateDate, LocalDate endDate,
+                                      EnrollmentAssignmentStatus status) {
         this.id = id;
         this.aggregateUuid = aggregateUuid;
         this.classroom = classroom;
@@ -57,6 +72,7 @@ public class EnrollmentAssignmentEntity {
         this.createDate = createDate;
         this.updateDate = updateDate;
         this.endDate = endDate;
+        this.status = status != null ? status : EnrollmentAssignmentStatus.PENDING;
     }
 
     // Getters and Setters
@@ -80,6 +96,9 @@ public class EnrollmentAssignmentEntity {
 
     public LocalDate getEndDate() { return endDate; }
     public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
+
+    public EnrollmentAssignmentStatus getStatus() { return status; }
+    public void setStatus(EnrollmentAssignmentStatus status) { this.status = status; }
 
     // Helper
     public void updateTimestamp() {

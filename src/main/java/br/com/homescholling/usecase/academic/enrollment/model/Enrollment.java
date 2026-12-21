@@ -50,6 +50,13 @@ public record Enrollment(
     }
 
     /**
+     * Returns a new Enrollment finished at the given date, preserving its identity.
+     */
+    public Enrollment finish(LocalDate endDate) {
+        return new Enrollment(id, aggregateUuid, startDate, LocalDateTime.now(), endDate, personId);
+    }
+
+    /**
      * Checks if the enrollment is currently active (endDate is null or in the future).
      */
     public boolean isActive() {

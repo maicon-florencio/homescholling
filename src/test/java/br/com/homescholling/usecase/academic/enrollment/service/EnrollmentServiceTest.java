@@ -8,6 +8,7 @@ import br.com.homescholling.usecase.academic.enrollment.port.out.EnrollmentOutpu
 import br.com.homescholling.usecase.academic.person.port.out.PersonOutputPort;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -105,5 +106,85 @@ class EnrollmentServiceTest {
         NullPointerException exception = assertThrows(NullPointerException.class, () -> service.findAll(null));
         assertEquals("request is required", exception.getMessage());
         verify(repository, never()).findAll(any());
+    }
+
+    @Test
+    void shouldFinishWithGivenEndDate() {
+        UUID aggregateUuid = UUID.randomUUID();
+        Enrollment current = Enrollment.newInstance(aggregateUuid, LocalDate.of(2024, 3, 1), null, 1L);
+        LocalDate endDate = LocalDate.of(2024, 12, 20);
+        Enrollment finished = current.finish(endDate);
+
+        when(repository.findByAggregateUuid(aggregateUuid)).thenReturn(Optional.of(current));
+        when(repository.save(any(Enrollment.class))).thenReturn(finished);
+
+        Enrollment result = service.finish(aggregateUuid, endDate);
+
+        assertNotNull(result);
+        assertEquals(endDate, result.endDate());
+        assertEquals(aggregateUuid, result.aggregateUuid());
+        verify(repository).save(any(Enrollment.class));
+    }
+
+    @Test
+    void shouldFinishWithTodayWhenEndDateIsNull() {
+        UUID aggregateUuid = UUID.randomUUID();
+        Enrollment current = Enrollment.newInstance(aggregateUuid, LocalDate.of(2020, 3, 1), null, 1L);
+
+        when(repository.findByAggregateUuid(aggregateUuid)).thenReturn(Optional.of(current));
+        when(repository.save(any(Enrollment.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Enrollment result = service.finish(aggregateUuid, null);
+
+        assertEquals(LocalDate.now(), result.endDate());
+        verify(repository).save(any(Enrollment.class));
+    }
+
+    @Test
+    void shouldThrowWhenEnrollmentToFinishDoesNotExist() {
+        UUID aggregateUuid = UUID.randomUUID();
+        when(repository.findByAggregateUuid(aggregateUuid)).thenReturn(Optional.empty());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> service.finish(aggregateUuid, LocalDate.now()));
+
+        assertEquals("enrollment not found: " + aggregateUuid, exception.getMessage());
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenEnrollmentAlreadyFinished() {
+        UUID aggregateUuid = UUID.randomUUID();
+        Enrollment current = Enrollment.newInstance(aggregateUuid, LocalDate.of(2024, 3, 1),
+                LocalDate.of(2024, 6, 1), 1L);
+        when(repository.findByAggregateUuid(aggregateUuid)).thenReturn(Optional.of(current));
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> service.finish(aggregateUuid, LocalDate.of(2024, 12, 20)));
+
+        assertEquals("enrollment already finished", exception.getMessage());
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenFinishEndDateIsBeforeStartDate() {
+        UUID aggregateUuid = UUID.randomUUID();
+        LocalDate startDate = LocalDate.of(2024, 3, 1);
+        Enrollment current = Enrollment.newInstance(aggregateUuid, startDate, null, 1L);
+        when(repository.findByAggregateUuid(aggregateUuid)).thenReturn(Optional.of(current));
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> service.finish(aggregateUuid, startDate.minusDays(1)));
+
+        assertEquals("endDate cannot be before startDate", exception.getMessage());
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenFinishAggregateUuidIsNull() {
+        NullPointerException exception = assertThrows(NullPointerException.class,
+            () -> service.finish(null, LocalDate.now()));
+        assertEquals("aggregateUuid is required", exception.getMessage());
+        verifyNoInteractions(repository);
     }
 }

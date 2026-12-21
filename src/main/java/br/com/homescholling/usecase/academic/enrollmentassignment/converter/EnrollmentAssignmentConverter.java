@@ -27,7 +27,8 @@ public class EnrollmentAssignmentConverter {
             enrollment,
             model.createDate(),
             model.updateDate(),
-            model.endDate()
+            model.endDate(),
+            model.status()
         );
     }
 
@@ -42,7 +43,8 @@ public class EnrollmentAssignmentConverter {
             entity.getEnrollment() != null ? entity.getEnrollment().getId() : null,
             entity.getCreateDate(),
             entity.getUpdateDate(),
-            entity.getEndDate()
+            entity.getEndDate(),
+            entity.getStatus()
         );
     }
 }

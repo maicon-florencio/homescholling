@@ -100,6 +100,23 @@ class EnrollmentModelTest {
     }
 
     @Test
+    void shouldReturnNewInstanceWithFinishPreservingIdentity() {
+        Enrollment enrollment = new Enrollment(10L, UUID.randomUUID(), LocalDate.of(2024, 3, 1),
+                LocalDateTime.of(2024, 3, 1, 10, 0), null, 1L);
+        LocalDate endDate = LocalDate.of(2024, 12, 20);
+
+        Enrollment finished = enrollment.finish(endDate);
+
+        assertEquals(10L, finished.id());
+        assertEquals(enrollment.aggregateUuid(), finished.aggregateUuid());
+        assertEquals(enrollment.startDate(), finished.startDate());
+        assertEquals(enrollment.personId(), finished.personId());
+        assertEquals(endDate, finished.endDate());
+        assertTrue(finished.updateDate().isAfter(enrollment.updateDate()));
+        assertNull(enrollment.endDate());
+    }
+
+    @Test
     void shouldBeActiveWhenEndDateIsNull() {
         Enrollment enrollment = Enrollment.newInstance(UUID.randomUUID(), LocalDate.now(), null, 1L);
 
