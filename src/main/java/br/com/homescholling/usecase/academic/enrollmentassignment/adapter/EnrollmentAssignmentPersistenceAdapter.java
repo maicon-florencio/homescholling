@@ -1,7 +1,7 @@
-package br.com.homescholling.usecase.academic.enrollmentassignment.adapter.driven;
+package br.com.homescholling.usecase.academic.enrollmentassignment.adapter;
 
 import br.com.homescholling.usecase.academic.classroom.adapter.driven.ClassroomJpaRepository;
-import br.com.homescholling.usecase.academic.enrollment.adapter.driven.EnrollmentJpaRepository;
+import br.com.homescholling.usecase.academic.enrollment.adapter.driven.persistence.EnrollmentJpaRepository;
 import br.com.homescholling.usecase.academic.enrollmentassignment.converter.EnrollmentAssignmentConverter;
 import br.com.homescholling.usecase.academic.enrollmentassignment.model.EnrollmentAssignment;
 import br.com.homescholling.usecase.academic.enrollmentassignment.port.out.EnrollmentAssignmentOutputPort;

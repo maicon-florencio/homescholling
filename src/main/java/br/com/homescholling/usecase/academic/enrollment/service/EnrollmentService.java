@@ -65,6 +65,6 @@ public class EnrollmentService implements EnrollmentInputPort {
             throw new IllegalArgumentException("endDate cannot be before startDate");
         }
 
-        return repository.save(current.finish(effectiveEndDate).withUpdate());
+        return repository.save(current.finish(effectiveEndDate));
     }
 }

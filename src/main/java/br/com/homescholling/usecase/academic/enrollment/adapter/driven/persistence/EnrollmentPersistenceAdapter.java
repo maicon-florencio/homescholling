@@ -1,4 +1,4 @@
-package br.com.homescholling.usecase.academic.enrollment.adapter.driven;
+package br.com.homescholling.usecase.academic.enrollment.adapter.driven.persistence;
 
 import br.com.homescholling.usecase.common.pagination.PageRequest;
 import br.com.homescholling.usecase.common.pagination.PageResponse;
