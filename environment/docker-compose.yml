@@ -42,7 +42,7 @@ services:
     image: provectuslabs/kafka-ui:latest
     container_name: kafka-ui-local
     ports:
-      - "8090:8090"
+      - "8080:8080"
     environment:
       KAFKA_CLUSTERS_0_NAME: local-kraft
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
