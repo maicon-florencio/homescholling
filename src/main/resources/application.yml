@@ -1,6 +1,20 @@
 spring:
   application:
     name: homescholling
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+    consumer:
+      group-id: homescholling-default-local
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        spring.json.trusted.packages: "br.com.homescholling.*"
+
   datasource:
     url: jdbc:postgresql://localhost:5432/${DB_NAME:meu_banco}
     username: ${DB_USERNAME:meu_usuario}
@@ -15,5 +29,14 @@ spring:
       hibernate:
         format_sql: true
         default_batch_fetch_size: 20
+
+app:
+  kafka:
+    topics:
+      enrollment-cancelled: academic.enrollment-cancelled.v1
+    auto-create-topics: true
+    consumer-groups:
+      financial-enrollment-cancelled: homescholling-financial-cancelled-local
+
 api:
   version: ${API_VERSION:v1}
