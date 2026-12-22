@@ -35,6 +35,11 @@ app:
     topics:
       enrollment-cancelled: academic.enrollment-cancelled.v1
     auto-create-topics: true
+    topics-local:
+      definitions:
+        - name: academic.enrollment-cancelled.v1
+          partitions: 1
+          replicas: 1
     consumer-groups:
       financial-enrollment-cancelled: homescholling-financial-cancelled-local
 

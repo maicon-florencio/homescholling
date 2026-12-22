@@ -1,9 +1,10 @@
 package br.com.homescholling.usecase.academic.enrollment.service;
 
-import br.com.homescholling.usecase.academic.enrollment.service.EnrollmentService;
+import br.com.homescholling.usecase.academic.enrollment.event.EnrollmentCancelledEvent;
 import br.com.homescholling.usecase.common.pagination.PageRequest;
 import br.com.homescholling.usecase.common.pagination.PageResponse;
 import br.com.homescholling.usecase.academic.enrollment.model.Enrollment;
+import br.com.homescholling.usecase.academic.enrollment.port.out.EnrollmentCancelledEventPublisherOutputPort;
 import br.com.homescholling.usecase.academic.enrollment.port.out.EnrollmentOutputPort;
 import br.com.homescholling.usecase.academic.person.port.out.PersonOutputPort;
 import java.time.LocalDate;
@@ -30,6 +31,9 @@ class EnrollmentServiceTest {
     @Mock
     private PersonOutputPort personOutputPort;
 
+    @Mock
+    private EnrollmentCancelledEventPublisherOutputPort publisherOutputPort;
+
     @InjectMocks
     private EnrollmentService service;
 
@@ -53,13 +57,14 @@ class EnrollmentServiceTest {
         assertEquals(1L, result.id());
         assertEquals(input.personId(), result.personId());
         verify(repository).save(any());
+        verifyNoInteractions(publisherOutputPort);
     }
 
     @Test
     void shouldThrowWhenEnrollmentIsNull() {
         NullPointerException exception = assertThrows(NullPointerException.class, () -> service.create(null));
         assertEquals("enrollment is required", exception.getMessage());
-        verifyNoInteractions(repository, personOutputPort);
+        verifyNoInteractions(repository, personOutputPort, publisherOutputPort);
     }
 
     @Test
@@ -70,7 +75,7 @@ class EnrollmentServiceTest {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> service.create(input));
         assertEquals("enrollment must not have an ID to be created", exception.getMessage());
         verify(repository, never()).save(any());
-        verifyNoInteractions(personOutputPort);
+        verifyNoInteractions(personOutputPort, publisherOutputPort);
     }
 
     @Test
@@ -82,6 +87,7 @@ class EnrollmentServiceTest {
 
         assertEquals("person not found: " + input.personId(), exception.getMessage());
         verify(repository, never()).save(any());
+        verifyNoInteractions(publisherOutputPort);
     }
 
     @Test
@@ -99,6 +105,7 @@ class EnrollmentServiceTest {
         assertEquals(1L, result.totalElements());
         assertEquals(1, result.totalPages());
         verify(repository).findAll(request);
+        verifyNoInteractions(publisherOutputPort);
     }
 
     @Test
@@ -106,6 +113,7 @@ class EnrollmentServiceTest {
         NullPointerException exception = assertThrows(NullPointerException.class, () -> service.findAll(null));
         assertEquals("request is required", exception.getMessage());
         verify(repository, never()).findAll(any());
+        verifyNoInteractions(publisherOutputPort);
     }
 
     @Test
@@ -124,6 +132,7 @@ class EnrollmentServiceTest {
         assertEquals(endDate, result.endDate());
         assertEquals(aggregateUuid, result.aggregateUuid());
         verify(repository).save(any(Enrollment.class));
+        verify(publisherOutputPort).publish(any(EnrollmentCancelledEvent.class));
     }
 
     @Test
@@ -138,6 +147,7 @@ class EnrollmentServiceTest {
 
         assertEquals(LocalDate.now(), result.endDate());
         verify(repository).save(any(Enrollment.class));
+        verify(publisherOutputPort).publish(any(EnrollmentCancelledEvent.class));
     }
 
     @Test
@@ -150,6 +160,7 @@ class EnrollmentServiceTest {
 
         assertEquals("enrollment not found: " + aggregateUuid, exception.getMessage());
         verify(repository, never()).save(any());
+        verifyNoInteractions(publisherOutputPort);
     }
 
     @Test
@@ -164,6 +175,7 @@ class EnrollmentServiceTest {
 
         assertEquals("enrollment already finished", exception.getMessage());
         verify(repository, never()).save(any());
+        verifyNoInteractions(publisherOutputPort);
     }
 
     @Test
@@ -178,6 +190,7 @@ class EnrollmentServiceTest {
 
         assertEquals("endDate cannot be before startDate", exception.getMessage());
         verify(repository, never()).save(any());
+        verifyNoInteractions(publisherOutputPort);
     }
 
     @Test
@@ -185,6 +198,6 @@ class EnrollmentServiceTest {
         NullPointerException exception = assertThrows(NullPointerException.class,
             () -> service.finish(null, LocalDate.now()));
         assertEquals("aggregateUuid is required", exception.getMessage());
-        verifyNoInteractions(repository);
+        verifyNoInteractions(repository, publisherOutputPort);
     }
 }

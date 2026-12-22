@@ -81,10 +81,10 @@
 			<scope>test</scope>
 		</dependency>
 
-		<!-- Producer, Consumer, KafkaTemplate, @KafkaListener e KafkaAdmin -->
+		<!-- Producer, Consumer, KafkaTemplate, @KafkaListener e KafkaAdmin (Spring Boot 4.x) -->
 		<dependency>
-			<groupId>org.springframework.kafka</groupId>
-			<artifactId>spring-kafka</artifactId>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-kafka</artifactId>
 		</dependency>
 
 		<!-- Suporte JSON (Jackson) para records de evento -->
@@ -99,6 +99,7 @@
 			<artifactId>spring-kafka-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+
 
 		<dependency>
 			<groupId>org.slf4j</groupId>
