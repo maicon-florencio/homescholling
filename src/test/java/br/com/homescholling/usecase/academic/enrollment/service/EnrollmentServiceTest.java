@@ -1,8 +1,8 @@
 package br.com.homescholling.usecase.academic.enrollment.service;
 
 import br.com.homescholling.usecase.academic.enrollment.event.EnrollmentCancelledEvent;
-import br.com.homescholling.usecase.common.pagination.PageRequest;
-import br.com.homescholling.usecase.common.pagination.PageResponse;
+import br.com.homescholling.common.pagination.PageRequest;
+import br.com.homescholling.common.pagination.PageResponse;
 import br.com.homescholling.usecase.academic.enrollment.model.Enrollment;
 import br.com.homescholling.usecase.academic.enrollment.port.out.EnrollmentCancelledEventPublisherOutputPort;
 import br.com.homescholling.usecase.academic.enrollment.port.out.EnrollmentOutputPort;

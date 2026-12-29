@@ -4,8 +4,8 @@ import br.com.homescholling.usecase.academic.classroom.converter.ClassroomConver
 import br.com.homescholling.usecase.academic.classroom.model.Classroom;
 import br.com.homescholling.usecase.academic.classroom.port.out.ClassroomOutputPort;
 import java.util.Optional;
-import br.com.homescholling.usecase.common.pagination.PageRequest;
-import br.com.homescholling.usecase.common.pagination.PageResponse;
+import br.com.homescholling.common.pagination.PageRequest;
+import br.com.homescholling.common.pagination.PageResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;

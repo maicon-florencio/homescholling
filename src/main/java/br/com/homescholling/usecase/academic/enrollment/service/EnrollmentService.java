@@ -2,14 +2,13 @@ package br.com.homescholling.usecase.academic.enrollment.service;
 
 import br.com.homescholling.usecase.academic.enrollment.event.EnrollmentCancelledEvent;
 import br.com.homescholling.usecase.academic.enrollment.port.out.EnrollmentCancelledEventPublisherOutputPort;
-import br.com.homescholling.usecase.common.pagination.PageRequest;
-import br.com.homescholling.usecase.common.pagination.PageResponse;
+import br.com.homescholling.common.pagination.PageRequest;
+import br.com.homescholling.common.pagination.PageResponse;
 import br.com.homescholling.usecase.academic.enrollment.model.Enrollment;
 import br.com.homescholling.usecase.academic.enrollment.port.in.EnrollmentInputPort;
 import br.com.homescholling.usecase.academic.enrollment.port.out.EnrollmentOutputPort;
 import br.com.homescholling.usecase.academic.person.port.out.PersonOutputPort;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Objects;

@@ -1,5 +1,6 @@
 package br.com.homescholling.usecase.common.pagination;
 
+import br.com.homescholling.common.pagination.PageRequest;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;

@@ -2,9 +2,8 @@ package br.com.homescholling.usecase.academic.classroom.service;
 
 import br.com.homescholling.usecase.academic.classroom.model.Classroom;
 import br.com.homescholling.usecase.academic.classroom.port.out.ClassroomOutputPort;
-import br.com.homescholling.usecase.academic.classroom.service.ClassroomService;
-import br.com.homescholling.usecase.common.pagination.PageRequest;
-import br.com.homescholling.usecase.common.pagination.PageResponse;
+import br.com.homescholling.common.pagination.PageRequest;
+import br.com.homescholling.common.pagination.PageResponse;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;

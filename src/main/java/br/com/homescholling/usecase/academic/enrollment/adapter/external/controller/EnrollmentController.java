@@ -1,7 +1,7 @@
 package br.com.homescholling.usecase.academic.enrollment.adapter.external.controller;
 
-import br.com.homescholling.usecase.common.pagination.PageRequest;
-import br.com.homescholling.usecase.common.pagination.dto.PageResponseDto;
+import br.com.homescholling.common.pagination.PageRequest;
+import br.com.homescholling.common.pagination.dto.PageResponseDto;
 import br.com.homescholling.usecase.academic.enrollment.adapter.external.dto.EnrollmentCreateRequest;
 import br.com.homescholling.usecase.academic.enrollment.adapter.external.dto.EnrollmentFinishRequest;
 import br.com.homescholling.usecase.academic.enrollment.model.Enrollment;
