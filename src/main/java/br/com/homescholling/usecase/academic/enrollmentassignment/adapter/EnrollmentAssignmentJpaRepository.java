@@ -1,4 +1,4 @@
-package br.com.homescholling.usecase.academic.enrollmentassignment.adapter.driven;
+package br.com.homescholling.usecase.academic.enrollmentassignment.adapter;
 
 import br.com.homescholling.usecase.academic.enrollmentassignment.entity.EnrollmentAssignmentEntity;
 import org.springframework.data.jpa.repository.JpaRepository;

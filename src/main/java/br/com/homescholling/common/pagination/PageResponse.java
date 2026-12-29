@@ -1,4 +1,4 @@
-package br.com.homescholling.usecase.common.pagination;
+package br.com.homescholling.common.pagination;
 
 import java.util.List;
 

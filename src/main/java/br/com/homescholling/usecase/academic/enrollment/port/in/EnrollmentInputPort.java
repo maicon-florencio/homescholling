@@ -1,7 +1,7 @@
 package br.com.homescholling.usecase.academic.enrollment.port.in;
 
-import br.com.homescholling.usecase.common.pagination.PageRequest;
-import br.com.homescholling.usecase.common.pagination.PageResponse;
+import br.com.homescholling.common.pagination.PageRequest;
+import br.com.homescholling.common.pagination.PageResponse;
 import br.com.homescholling.usecase.academic.enrollment.model.Enrollment;
 import java.time.LocalDate;
 import java.util.UUID;

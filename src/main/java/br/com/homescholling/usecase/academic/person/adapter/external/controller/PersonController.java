@@ -1,7 +1,7 @@
 package br.com.homescholling.usecase.academic.person.adapter.external.controller;
 
-import br.com.homescholling.usecase.common.pagination.PageRequest;
-import br.com.homescholling.usecase.common.pagination.dto.PageResponseDto;
+import br.com.homescholling.common.pagination.PageRequest;
+import br.com.homescholling.common.pagination.dto.PageResponseDto;
 import br.com.homescholling.usecase.academic.person.adapter.external.dto.PersonCreateRequest;
 import br.com.homescholling.usecase.academic.person.model.Person;
 import br.com.homescholling.usecase.academic.person.port.in.PersonInputPort;

@@ -1,6 +1,6 @@
-package br.com.homescholling.usecase.common.pagination.dto;
+package br.com.homescholling.common.pagination.dto;
 
-import br.com.homescholling.usecase.common.pagination.PageResponse;
+import br.com.homescholling.common.pagination.PageResponse;
 import java.util.List;
 
 /**

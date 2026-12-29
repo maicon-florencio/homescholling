@@ -6,8 +6,8 @@ import br.com.homescholling.usecase.academic.classroom.port.out.ClassroomOutputP
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
-import br.com.homescholling.usecase.common.pagination.PageRequest;
-import br.com.homescholling.usecase.common.pagination.PageResponse;
+import br.com.homescholling.common.pagination.PageRequest;
+import br.com.homescholling.common.pagination.PageResponse;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

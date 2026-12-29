@@ -1,8 +1,7 @@
 package br.com.homescholling.usecase.academic.person.service;
 
-import br.com.homescholling.usecase.academic.person.service.PersonService;
-import br.com.homescholling.usecase.common.pagination.PageRequest;
-import br.com.homescholling.usecase.common.pagination.PageResponse;
+import br.com.homescholling.common.pagination.PageRequest;
+import br.com.homescholling.common.pagination.PageResponse;
 import br.com.homescholling.usecase.academic.person.model.Person;
 import br.com.homescholling.usecase.academic.person.port.out.PersonOutputPort;
 import java.time.LocalDate;

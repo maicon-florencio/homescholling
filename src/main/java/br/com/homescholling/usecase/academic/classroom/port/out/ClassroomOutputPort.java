@@ -2,8 +2,8 @@ package br.com.homescholling.usecase.academic.classroom.port.out;
 
 import br.com.homescholling.usecase.academic.classroom.model.Classroom;
 import java.util.Optional;
-import br.com.homescholling.usecase.common.pagination.PageRequest;
-import br.com.homescholling.usecase.common.pagination.PageResponse;
+import br.com.homescholling.common.pagination.PageRequest;
+import br.com.homescholling.common.pagination.PageResponse;
 
 /**
  * Output port for Classroom persistence.

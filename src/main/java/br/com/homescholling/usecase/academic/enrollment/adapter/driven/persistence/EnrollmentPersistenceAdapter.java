@@ -1,7 +1,7 @@
-package br.com.homescholling.usecase.academic.enrollment.adapter.driven;
+package br.com.homescholling.usecase.academic.enrollment.adapter.driven.persistence;
 
-import br.com.homescholling.usecase.common.pagination.PageRequest;
-import br.com.homescholling.usecase.common.pagination.PageResponse;
+import br.com.homescholling.common.pagination.PageRequest;
+import br.com.homescholling.common.pagination.PageResponse;
 import br.com.homescholling.usecase.academic.enrollment.converter.EnrollmentConverter;
 import br.com.homescholling.usecase.academic.enrollment.model.Enrollment;
 import br.com.homescholling.usecase.academic.enrollment.port.out.EnrollmentOutputPort;

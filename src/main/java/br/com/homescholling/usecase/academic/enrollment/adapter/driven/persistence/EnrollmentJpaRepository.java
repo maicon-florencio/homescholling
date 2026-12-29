@@ -1,4 +1,4 @@
-package br.com.homescholling.usecase.academic.enrollment.adapter.driven;
+package br.com.homescholling.usecase.academic.enrollment.adapter.driven.persistence;
 
 import br.com.homescholling.usecase.academic.enrollment.entity.EnrollmentEntity;
 import java.util.Optional;

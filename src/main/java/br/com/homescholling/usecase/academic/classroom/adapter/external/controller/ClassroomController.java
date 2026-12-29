@@ -5,8 +5,8 @@ import br.com.homescholling.usecase.academic.classroom.adapter.external.dto.Clas
 import br.com.homescholling.usecase.academic.classroom.adapter.external.dto.ClassroomUpdateRequest;
 import br.com.homescholling.usecase.academic.classroom.model.Classroom;
 import br.com.homescholling.usecase.academic.classroom.port.in.ClassroomInputPort;
-import br.com.homescholling.usecase.common.pagination.PageRequest;
-import br.com.homescholling.usecase.common.pagination.dto.PageResponseDto;
+import br.com.homescholling.common.pagination.PageRequest;
+import br.com.homescholling.common.pagination.dto.PageResponseDto;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.Set;
