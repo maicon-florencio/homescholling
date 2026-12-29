@@ -32,14 +32,17 @@ spring:
 
 app:
   kafka:
+    # Single source of truth: logical key -> physical Kafka topic name.
     topics:
       enrollment-cancelled: academic.enrollment-cancelled.v1
+    # Local-only flag: NewTopics are derived from app.kafka.topics only when true.
     auto-create-topics: true
     topics-local:
-      definitions:
-        - name: academic.enrollment-cancelled.v1
-          partitions: 1
-          replicas: 1
+      defaults:
+        partitions: 1
+        replicas: 1
+      # Optional per-key overrides (logical key, never repeating the physical name).
+      overrides: {}
     consumer-groups:
       financial-enrollment-cancelled: homescholling-financial-cancelled-local
 
